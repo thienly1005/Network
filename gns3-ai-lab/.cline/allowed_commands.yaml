@@ -1,0 +1,92 @@
+# .cline/allowed_commands.yaml
+# Chỉ các commands này được phép chạy qua bash tool
+
+allowed_commands:
+  # GNS3 CLI & API
+  - "gns3-cli *"
+  - "curl -X GET http://localhost:3080/v2/*"
+  - "curl -X POST http://localhost:3080/v2/projects/*/nodes/*/start"
+  - "curl -X POST http://localhost:3080/v2/projects/*/nodes/*/stop"
+  - "curl -X POST http://localhost:3080/v2/projects/*/nodes/*/console"
+
+  # Network tools (read-only)
+  - "ping -c * *"
+  - "traceroute *"
+  - "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null * 'show *'"
+  - "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null * 'display *'"
+  - "nc -zv * *"
+  - "nmap -sS -p * *"
+
+  # Python scripts (từ src/)
+  - "python -m src.cli.main *"
+  - "python scripts/*.py"
+  - "uv run *"
+
+  # Git (read-only mostly)
+  - "git status"
+  - "git diff *"
+  - "git log --oneline -n *"
+  - "git show *"
+  - "git branch -a"
+
+  # File ops
+  - "cat *"
+  - "head -n * *"
+  - "tail -n * *"
+  - "grep -r * *"
+  - "find * -name *"
+  - "ls -la *"
+  - "tree *"
+
+  # Validation tools
+  - "yamllint *"
+  - "ansible-lint *"
+  - "python -m py_compile *"
+  - "ruff check *"
+  - "mypy *"
+
+# Explicitly FORBIDDEN (blocked even if matched above)
+forbidden_patterns:
+  - "configure terminal"
+  - "config t"
+  - "conf t"
+  - "write memory"
+  - "wr mem"
+  - "copy run start"
+  - "copy running-config startup-config"
+  - "reload"
+  - "reboot"
+  - "erase startup-config"
+  - "write erase"
+  - "delete flash:"
+  - "format flash:"
+  - "no interface"
+  - "no router"
+  - "no vlan"
+  - "shutdown"
+  - "poweroff"
+  - "halt"
+  - "rm -rf"
+  - "dd if="
+  - "mkfs."
+  - "fdisk"
+  - "iptables -F"
+  - "ufw disable"
+  - "systemctl stop"
+  - "systemctl disable"
+  - "pkill -9"
+  - "killall"
+  - "chmod 777"
+  - "chown root:root"
+  - "sudo "
+  - "su -"
+  - "passwd"
+  - "userdel"
+  - "groupdel"
+
+# Commands requiring explicit approval (will prompt)
+approval_required:
+  - "ssh * 'configure terminal*'"
+  - "ssh * 'config*"
+  - "ansible-playbook * --tags config"
+  - "python -m src.network.change.executor *"

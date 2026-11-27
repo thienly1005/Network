@@ -1,0 +1,81 @@
+[project]
+name = "gns3-ai-lab"
+version = "0.2.0"
+description = "AI-powered network lab automation: GNS3 SDK + MCP server + safety layer for Cline / Copilot / any MCP client"
+requires-python = ">=3.10"
+readme = "README.md"
+authors = [{name = "Network Lab AI"}]
+license = {file = "LICENSE"}
+
+dependencies = [
+    "netmiko>=4.3.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.2.0",
+    "pyyaml>=6.0.1",
+    "rich>=13.7.0",
+    "typer>=0.12.0",
+    "httpx>=0.26.0",
+    "python-dotenv>=1.0.0",
+    "mcp>=1.2.0",
+    "jinja2>=3.1.6",
+    "nornir>=3.6.1",
+    "nornir-netmiko>=1.0.1",
+    "nornir-utils>=0.3.0",
+    "nornir-jinja2>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.5.0",
+    "mypy>=1.9.0",
+    "pre-commit>=3.7.0",
+    "types-PyYAML>=6.0",
+]
+nornir = [
+    "nornir>=3.4.0",
+    "nornir-netmiko>=0.4.0",
+    "nornir-utils>=0.3.0",
+    "nornir-jinja2>=0.4.0",
+]
+netbox = ["pynetbox>=7.3.0"]
+validation = ["pyats>=23.6", "genie>=23.6"]
+
+[project.scripts]
+gns3-ai-lab = "src.cli.main:app"
+gns3-ai-lab-mcp = "src.mcp_server.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/cli/*" = ["B008"]  # typer idiom
+"tests/*" = ["C408"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: unit tests",
+    "integration: integration tests",
+]

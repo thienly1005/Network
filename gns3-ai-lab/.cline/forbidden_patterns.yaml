@@ -1,0 +1,73 @@
+# .cline/forbidden_patterns.yaml
+# Regex patterns that are absolutely blocked by the safety classifier
+
+patterns:
+  DESTRUCTIVE:
+    - pattern: "\\b(write\\s+erase|erase\\s+startup-config)\\b"
+      description: "Erases startup config"
+    - pattern: "\\b(reload|reboot|poweroff|halt)\\b"
+      description: "Reboots device"
+    - pattern: "\\b(factory-reset|reset\\s+to\\s+factory)\\b"
+      description: "Factory reset"
+    - pattern: "\\b(format\\s+flash:|delete\\s+flash:)\\b"
+      description: "Formats/deletes flash"
+    - pattern: "\\b(rm\\s+-rf|dd\\s+if=|mkfs\\.)\\b"
+      description: "Destructive filesystem ops"
+
+  DANGEROUS:
+    - pattern: "\\b(configure\\s+terminal|config\\s+t|conf\\s+t)\\b"
+      description: "Enters config mode"
+    - pattern: "\\b(write\\s+memory|wr\\s+mem|copy\\s+run\\s+start)\\b"
+      description: "Saves config"
+    - pattern: "\\b(no\\s+interface\\s+\\S+)\\b"
+      description: "Removes interface"
+    - pattern: "\\b(no\\s+router\\s+\\S+)\\b"
+      description: "Removes routing process"
+    - pattern: "\\b(no\\s+vlan\\s+\\d+)\\b"
+      description: "Deletes VLAN"
+    - pattern: "\\b(shutdown)\\b"
+      description: "Shuts interface (traffic impact)"
+    - pattern: "\\b(no\\s+shutdown)\\b"
+      description: "Brings up interface (may cause flapping)"
+    - pattern: "\\b(clear\\s+(counters|ip\\s+route|bgp|ospf))\\b"
+      description: "Clears protocol state"
+
+  CAUTION:
+    - pattern: "\\b(debug\\s+\\S+)\\b"
+      description: "Enables debug (CPU/memory impact)"
+    - pattern: "\\b(monitor\\s+session)\\b"
+      description: "SPAN/ERSPAN config"
+    - pattern: "\\b(test\\s+\\S+)\\b"
+      description: "Test commands"
+    - pattern: "\\b(simulate|validate|dry-run)\\b"
+      description: "Simulation commands"
+
+  SAFE:
+    - pattern: "\\b(show|display|get|list|describe)\\b"
+      description: "Read-only commands"
+    - pattern: "\\b(ping|traceroute|tracert)\\b"
+      description: "Connectivity test"
+    - pattern: "\\b(telnet|ssh)\\s+\\S+\\s+(show|display)\\b"
+      description: "Remote read-only"
+    - pattern: "\\b(nc\\s+-zv|nmap\\s+-sS)\\b"
+      description: "Port scan"
+
+  VENDOR_SPECIFIC:
+    cisco_ios:
+      DANGEROUS:
+        - pattern: "\\b(ip\\s+route\\s+0\\.0\\.0\\.0\\s+0\\.0\\.0\\.0)\\b"
+          description: "Default route change"
+        - pattern: "\\b(router\\s+(bgp|ospf|eigrp|isis)\\s+\\d+)\\b"
+          description: "Routing process change"
+    cisco_nxos:
+      DANGEROUS:
+        - pattern: "\\b(vpc\\s+\\d+)\\b"
+          description: "vPC config change"
+        - pattern: "\\b(fabricpath)\\b"
+          description: "FabricPath change"
+    juniper_junos:
+      DANGEROUS:
+        - pattern: "\\b(delete\\s+protocols)\\b"
+          description: "Deletes all protocols"
+        - pattern: "\\b(rollback\\s+0)\\b"
+          description: "Rollback to factory"

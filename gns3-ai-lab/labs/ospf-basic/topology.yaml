@@ -1,0 +1,8 @@
+# Smallest useful lab: 2 routers, 1 link. Template names must match
+# `gns3_list_templates` (or the GNS3 "Edit > Preferences" template list). Rename below if needed.
+name: ospf-basic
+nodes:
+  - {name: R1, template: "Cisco IOSv", x: -150, y: 0}
+  - {name: R2, template: "Cisco IOSv", x: 150, y: 0}
+links:
+  - ["R1:0/0", "R2:0/0"]

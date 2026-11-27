@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "gns3-ai-lab": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/Scripts/gns3-ai-lab-mcp.exe",
+      "env": { "GNS3AI_STATE_DIR": "${workspaceFolder}/.gns3ai" }
+    }
+  }
+}

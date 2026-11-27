@@ -1,0 +1,201 @@
+# Enterprise 3-Tier Network Lab Topology
+# Declarative Infrastructure as Code for GNS3 AI Lab
+# Phase 2 - Infrastructure as Code
+
+project:
+  name: "Enterprise_3Tier_Lab"
+  description: "3-Tier Enterprise Network: Core → Distribution → Access with OSPF + BGP"
+  version: "1.0.0"
+  vendor: "cisco_ios"
+
+settings:
+  compute_id: "vm"
+  console_type: "telnet"
+  auto_start_nodes: false
+  link_type: "ethernet"
+
+nodes:
+  # === CORE LAYER (OSPF Area 0 + BGP AS 65001) ===
+  - name: "CORE-1"
+    template: "IOU_L3_Router"
+    compute_id: "vm"
+    position: {x: 400, y: 100}
+    config_template: "cisco/ios/core.j2"
+    variables:
+      hostname: "CORE-1"
+      loopback_ip: "10.0.0.1/32"
+      router_id: "10.0.0.1"
+      asn: 65001
+      ospf_area: "0"
+      neighbors:
+        - peer: "CORE-2"
+          remote_as: 65001
+          link_interface: "GigabitEthernet0/0"
+
+  - name: "CORE-2"
+    template: "IOU_L3_Router"
+    compute_id: "vm"
+    position: {x: 400, y: 300}
+    config_template: "cisco/ios/core.j2"
+    variables:
+      hostname: "CORE-2"
+      loopback_ip: "10.0.0.2/32"
+      router_id: "10.0.0.2"
+      asn: 65001
+      ospf_area: "0"
+      neighbors:
+        - peer: "CORE-1"
+          remote_as: 65001
+          link_interface: "GigabitEthernet0/0"
+
+  # === DISTRIBUTION LAYER (OSPF ABR + Inter-VLAN Routing) ===
+  - name: "DIST-1"
+    template: "IOU_L3_Router"
+    compute_id: "vm"
+    position: {x: 200, y: 200}
+    config_template: "cisco/ios/distribution.j2"
+    variables:
+      hostname: "DIST-1"
+      loopback_ip: "10.0.1.1/32"
+      router_id: "10.0.1.1"
+      asn: 65001
+      ospf_area_core: "0"
+      ospf_area_access: "10"
+      vlans:
+        - id: 10
+          name: "USER-VLAN"
+          interface: "GigabitEthernet0/1"
+          ip: "192.168.10.1/24"
+        - id: 20
+          name: "VOICE-VLAN"
+          interface: "GigabitEthernet0/2"
+          ip: "192.168.20.1/24"
+
+  - name: "DIST-2"
+    template: "IOU_L3_Router"
+    compute_id: "vm"
+    position: {x: 600, y: 200}
+    config_template: "cisco/ios/distribution.j2"
+    variables:
+      hostname: "DIST-2"
+      loopback_ip: "10.0.1.2/32"
+      router_id: "10.0.1.2"
+      asn: 65001
+      ospf_area_core: "0"
+      ospf_area_access: "20"
+      vlans:
+        - id: 30
+          name: "USER-VLAN"
+          interface: "GigabitEthernet0/1"
+          ip: "192.168.30.1/24"
+        - id: 40
+          name: "VOICE-VLAN"
+          interface: "GigabitEthernet0/2"
+          ip: "192.168.40.1/24"
+
+  # === ACCESS LAYER (L2 Switches with VLANs) ===
+  - name: "ACCESS-1"
+    template: "IOU_L2_Switch"
+    compute_id: "vm"
+    position: {x: 100, y: 350}
+    config_template: "cisco/ios/access.j2"
+    variables:
+      hostname: "ACCESS-1"
+      domain_name: "lab.local"
+      vlans:
+        - id: 10
+          name: "USER-VLAN"
+        - id: 20
+          name: "VOICE-VLAN"
+        - id: 99
+          name: "MANAGEMENT"
+      trunk_uplink: "GigabitEthernet0/1"
+      trunk_native_vlan: 99
+
+  - name: "ACCESS-2"
+    template: "IOU_L2_Switch"
+    compute_id: "vm"
+    position: {x: 100, y: 450}
+    config_template: "cisco/ios/access.j2"
+    variables:
+      hostname: "ACCESS-2"
+      domain_name: "lab.local"
+      vlans:
+        - id: 10
+          name: "USER-VLAN"
+        - id: 20
+          name: "VOICE-VLAN"
+        - id: 99
+          name: "MANAGEMENT"
+      trunk_uplink: "GigabitEthernet0/1"
+      trunk_native_vlan: 99
+
+  - name: "ACCESS-3"
+    template: "IOU_L2_Switch"
+    compute_id: "vm"
+    position: {x: 700, y: 350}
+    config_template: "cisco/ios/access.j2"
+    variables:
+      hostname: "ACCESS-3"
+      domain_name: "lab.local"
+      vlans:
+        - id: 30
+          name: "USER-VLAN"
+        - id: 40
+          name: "VOICE-VLAN"
+        - id: 99
+          name: "MANAGEMENT"
+      trunk_uplink: "GigabitEthernet0/1"
+      trunk_native_vlan: 99
+
+  - name: "ACCESS-4"
+    template: "IOU_L2_Switch"
+    compute_id: "vm"
+    position: {x: 700, y: 450}
+    config_template: "cisco/ios/access.j2"
+    variables:
+      hostname: "ACCESS-4"
+      domain_name: "lab.local"
+      vlans:
+        - id: 30
+          name: "USER-VLAN"
+        - id: 40
+          name: "VOICE-VLAN"
+        - id: 99
+          name: "MANAGEMENT"
+      trunk_uplink: "GigabitEthernet0/1"
+      trunk_native_vlan: 99
+
+# Links between nodes: [source:interface, target:interface]
+links:
+  # Core ↔ Core
+  - ["CORE-1:GigabitEthernet0/0", "CORE-2:GigabitEthernet0/0"]
+
+  # Core ↔ Distribution
+  - ["CORE-1:GigabitEthernet0/1", "DIST-1:GigabitEthernet0/3"]
+  - ["CORE-1:GigabitEthernet0/2", "DIST-2:GigabitEthernet0/3"]
+  - ["CORE-2:GigabitEthernet0/1", "DIST-1:GigabitEthernet0/4"]
+  - ["CORE-2:GigabitEthernet0/2", "DIST-2:GigabitEthernet0/4"]
+
+  # Distribution ↔ Access (DIST-1 → ACCESS-1, ACCESS-2)
+  - ["DIST-1:GigabitEthernet0/1", "ACCESS-1:GigabitEthernet0/1"]
+  - ["DIST-1:GigabitEthernet0/2", "ACCESS-2:GigabitEthernet0/1"]
+
+  # Distribution ↔ Access (DIST-2 → ACCESS-3, ACCESS-4)
+  - ["DIST-2:GigabitEthernet0/1", "ACCESS-3:GigabitEthernet0/1"]
+  - ["DIST-2:GigabitEthernet0/2", "ACCESS-4:GigabitEthernet0/1"]
+
+# Validation policies
+policies:
+  - no_duplicate_ips
+  - ospf_area_contiguity
+  - bgp_asn_consistency
+  - unique_hostnames
+
+# Testing
+tests:
+  - "test_connectivity.py"
+  - "test_ospf.py"
+  - "test_bgp.py"
+  - "test_vlan.py"
+

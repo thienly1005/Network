@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "gns3-ai-lab": {
+      "command": "C:\\path\\to\\gns3-ai-lab\\.venv\\Scripts\\gns3-ai-lab-mcp.exe",
+      "args": [],
+      "env": {
+        "GNS3AI_GNS3_URL": "http://127.0.0.1:3080",
+        "GNS3AI_STATE_DIR": "C:\\path\\to\\gns3-ai-lab\\.gns3ai"
+      },
+      "disabled": false,
+      "alwaysAllow": [
+        "gns3_status",
+        "gns3_list_projects",
+        "gns3_list_nodes",
+        "gns3_list_links",
+        "gns3_list_templates",
+        "classify_command",
+        "list_changes",
+        "get_change",
+        "device_show"
+      ]
+    }
+  }
+}
